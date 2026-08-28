@@ -82,7 +82,7 @@
                 <div class="question"><span>已入选国家绿色工厂名单 <i>*</i></span><div class="choice-group" data-required-radio><label><input type="radio" name="mGreenFactory" value="yes" /><span>是</span></label><label><input type="radio" name="mGreenFactory" value="no" /><span>否</span></label></div></div>
                 <div class="question"><span>主要产品单位能耗达到强制标准 1 级/先进值及行业标杆水平；无标准时达到行业领先 <i>*</i></span><div class="choice-group" data-required-radio><label><input type="radio" name="mEfficiency" value="yes" /><span>是</span></label><label><input type="radio" name="mEfficiency" value="no" /><span>否</span></label></div></div>
               </div>
-              <label class="field energy-threshold"><span>年综合能源消费量（电力按当量值折标） <i>*</i></span><div class="input-with-unit"><input id="eligibilityEnergy" name="eligibilityEnergy" type="number" min="0" step="0.01" placeholder="≥ 1000" required /><span>tce</span></div><small>此处用于判断 1000 tce 申报门槛；与下一步核心指标采用的电力“等价值”折标口径不同。</small></label>
+              <label class="field energy-threshold"><span>年综合能源消费量（电力按当量值折标）</span><div class="input-with-unit calculated-input"><input id="eligibilityEnergy" name="eligibilityEnergy" type="number" min="0" step="0.01" placeholder="下一步自动计算" readonly /><span>tce</span></div><small>无需手工换算。下一步填写电力、天然气、煤炭等实物量后，系统自动计算并用于判断 1000 tce 申报门槛。</small></label>
             </div>
 
             <div id="computingQualifications" class="qualification-block" hidden>
@@ -122,13 +122,60 @@
               <div><b>Eui</b><span>物理绿电占比</span><code>Ez ÷ Q × 100%</code></div>
             </div>
 
+            <div class="data-section energy-entry-section">
+              <div class="data-section-title"><span>01</span><div><h3>填写年度能源实物消耗量</h3><p>按能源账单或台账填写即可，系统自动折算当量值、等价值综合能耗和燃烧排放。</p></div></div>
+              <div class="field-grid three-columns energy-input-grid">
+                <label class="field"><span>外购及自用电力 <i>*</i></span><div class="input-with-unit"><input id="electricityUse" name="electricityUse" type="number" min="0" step="0.01" placeholder="例如 820" required /><span>万 kWh</span></div></label>
+                <label class="field"><span>天然气</span><div class="input-with-unit"><input name="naturalGasUse" type="number" min="0" step="0.01" value="0" /><span>万 Nm³</span></div></label>
+                <label class="field"><span>原煤</span><div class="input-with-unit"><input name="rawCoalUse" type="number" min="0" step="0.01" value="0" /><span>t</span></div></label>
+                <label class="field"><span>汽油</span><div class="input-with-unit"><input name="gasolineUse" type="number" min="0" step="0.01" value="0" /><span>t</span></div></label>
+                <label class="field"><span>柴油</span><div class="input-with-unit"><input name="dieselUse" type="number" min="0" step="0.01" value="0" /><span>t</span></div></label>
+                <label class="field"><span>液化石油气</span><div class="input-with-unit"><input name="lpgUse" type="number" min="0" step="0.01" value="0" /><span>t</span></div></label>
+                <label class="field"><span>外购热力</span><div class="input-with-unit"><input name="purchasedHeatUse" type="number" min="0" step="0.01" value="0" /><span>GJ</span></div></label>
+                <label class="field"><span>其他化石能源折标量</span><div class="input-with-unit"><input name="otherFossilTce" type="number" min="0" step="0.01" value="0" /><span>tce</span></div></label>
+                <label class="field"><span>其他非化石能源折标量</span><div class="input-with-unit"><input name="otherNonFossilTce" type="number" min="0" step="0.01" value="0" /><span>tce</span></div><small>如非化石供热、生物质能、绿氢等，不含下方单独填写的绿电。</small></label>
+                <label class="field"><span>其中：作为原料使用的能源</span><div class="input-with-unit"><input name="rawMaterialEnergyTce" type="number" min="0" step="0.01" value="0" /><span>tce</span></div><small>已包含在上述能源用量中，仅用于从 E₂ 中扣除，请勿重复增加。</small></label>
+              </div>
+
+              <div class="energy-calculation-summary" aria-live="polite">
+                <div><span>资格门槛能耗</span><strong id="calcEligibilityEnergy">0.00</strong><small>tce · 电力当量值</small></div>
+                <div><span>综合能耗 E₁</span><strong id="calcEnergyE1">0.00</strong><small>tce · 电力等价值</small></div>
+                <div><span>综合能耗 E₂</span><strong id="calcEnergyE2">0.00</strong><small>tce · 扣除原料用能</small></div>
+                <div><span>燃料燃烧排放</span><strong id="calcCombustionCarbon">0.00</strong><small>tCO₂ · 初步估算</small></div>
+              </div>
+
+              <details class="factor-details"><summary>查看默认折标与排放系数</summary><div class="factor-table">
+                <span>电力：0.1229 kgce/kWh（资格当量值）；0.2856 kgce/kWh（核心指标等价值）</span>
+                <span>天然气：1.2143 kgce/Nm³；原煤：0.7143 tce/t</span>
+                <span>汽油：1.4714 tce/t；柴油：1.4571 tce/t；液化石油气：1.7143 tce/t</span>
+                <span>外购热力：0.03412 tce/GJ。企业有实测热值或主管部门指定系数时，应以正式口径替换。</span>
+              </div></details>
+            </div>
+
             <div class="data-section">
-              <div class="data-section-title"><span>01</span><div><h3>二氧化碳排放量 C</h3><p>可直接填写已有核算结果，也可用分项加减快速汇总。</p></div></div>
+              <div class="data-section-title"><span>02</span><div><h3>二氧化碳排放量 C</h3><p>默认根据能源用量估算；已有正式核算报告时，可切换为直接填写总量。</p></div></div>
               <div class="mode-switch" role="radiogroup" aria-label="碳排放填报方式">
-                <label><input type="radio" name="carbonMode" value="total" checked /><span>直接填写总量</span></label>
+                <label><input type="radio" name="carbonMode" value="energy" checked /><span>按能源用量自动估算</span></label>
+                <label><input type="radio" name="carbonMode" value="total" /><span>直接填写总量</span></label>
                 <label><input type="radio" name="carbonMode" value="parts" /><span>按分项汇总</span></label>
               </div>
-              <div id="carbonTotalMode" class="field-grid two-columns">
+              <div id="carbonEnergyMode">
+                <div class="field-grid three-columns">
+                  <label class="field"><span>电力排放因子</span><div class="input-with-unit"><input id="electricityEmissionFactor" name="electricityEmissionFactor" type="number" min="0" step="0.0001" value="0.6096" /><span>kgCO₂/kWh</span></div><small>默认采用全国电力平均因子（扣除市场化非化石电量），可按正式核算口径调整。</small></label>
+                  <label class="field"><span>过程排放</span><div class="input-with-unit"><input name="autoProcess" type="number" min="0" step="0.01" value="0" /><span>tCO₂</span></div></label>
+                  <label class="field"><span>购入热力排放</span><div class="input-with-unit"><input name="autoPurchasedHeat" type="number" min="0" step="0.01" value="0" /><span>tCO₂</span></div></label>
+                  <label class="field"><span>废弃物处理排放</span><div class="input-with-unit"><input name="autoWaste" type="number" min="0" step="0.01" value="0" /><span>tCO₂</span></div></label>
+                  <label class="field"><span>其他能源碳排放</span><div class="input-with-unit"><input name="otherFuelCarbon" type="number" min="0" step="0.01" value="0" /><span>tCO₂</span></div><small>用于补充“其他化石能源折标量”对应排放。</small></label>
+                  <label class="field subtract"><span>输出电热及回收利用（扣减）</span><div class="input-with-unit"><input name="autoCarbonDeduction" type="number" min="0" step="0.01" value="0" /><span>tCO₂</span></div></label>
+                </div>
+                <div class="carbon-auto-summary">
+                  <div><span>燃料燃烧</span><strong id="autoCombustionCarbon">0.00 tCO₂</strong></div>
+                  <div><span>购入电力</span><strong id="autoElectricityCarbon">0.00 tCO₂</strong></div>
+                  <div class="total"><span>自动估算 C</span><strong id="autoCarbonTotal">0.00 tCO₂</strong></div>
+                </div>
+                <div class="inline-tip warning"><span>!</span><p>自动结果适合前期摸底，不替代依据 GB/T 32150—2025、GB/T 32151 或适用行业标准形成的正式碳排放核算报告。</p></div>
+              </div>
+              <div id="carbonTotalMode" class="field-grid two-columns" hidden>
                 <label class="field field-wide"><span>年度二氧化碳排放量 C <i>*</i></span><div class="input-with-unit"><input id="carbonTotal" name="carbonTotal" type="number" min="0" step="0.01" placeholder="例如 13500" /><span>tCO₂</span></div><small>边界包括燃烧、过程、废弃物、购入电热、输出电热及回收利用等，生物质燃烧 CO₂ 不计入。</small></label>
               </div>
               <div id="carbonPartsMode" class="field-grid three-columns" hidden>
@@ -145,20 +192,20 @@
             </div>
 
             <div class="data-section">
-              <div class="data-section-title"><span>02</span><div><h3>综合能源与非化石能源</h3><p>核心指标的电力消费按等价值折标；无法取得本省平均发电煤耗时，可采用 0.2856 kgce/kWh。</p></div></div>
+              <div class="data-section-title"><span>03</span><div><h3>非化石能源与物理可溯源绿电</h3><p>填写各类可追溯非化石电量，系统自动折算 R、非化石能源占比和物理绿电占比。</p></div></div>
+              <input id="energyE1" name="energyE1" type="hidden" />
+              <input id="energyE2" name="energyE2" type="hidden" />
+              <input id="nonFossilEnergy" name="nonFossilEnergy" type="hidden" />
+              <input id="totalElectricity" name="totalElectricity" type="hidden" />
               <div class="field-grid three-columns">
-                <label class="field"><span>综合能源消费量 E₁ <i>*</i></span><div class="input-with-unit"><input id="energyE1" name="energyE1" type="number" min="0" step="0.01" placeholder="含作为原料的能源" required /><span>tce</span></div></label>
-                <label class="field"><span>综合能源消费量 E₂ <i>*</i></span><div class="input-with-unit"><input id="energyE2" name="energyE2" type="number" min="0" step="0.01" placeholder="不含原料用能" required /><span>tce</span></div></label>
-                <label class="field"><span>非化石能源消费量 R <i>*</i></span><div class="input-with-unit"><input id="nonFossilEnergy" name="nonFossilEnergy" type="number" min="0" step="0.01" placeholder="来源可溯源且不重复核算" required /><span>tce</span></div></label>
-              </div>
-              <div class="inline-tip"><span>!</span><p>非化石能源可包括自发自用、符合要求的电能量交易与绿证核销量，以及非化石供热、绿氢等；省内分摊量目前暂不计入。绿证认定电量原则上不超过下网电量的 50%。</p></div>
-            </div>
-
-            <div class="data-section">
-              <div class="data-section-title"><span>03</span><div><h3>电力消费与物理可溯源绿电</h3><p>物理认定量仅包括自发自用、绿电直连、绿色微电网、就近接入、源网荷储一体化等。</p></div></div>
-              <div class="field-grid two-columns">
-                <label class="field"><span>年度总用电量 Q <i>*</i></span><div class="input-with-unit"><input id="totalElectricity" name="totalElectricity" type="number" min="0" step="0.01" placeholder="例如 820" required /><span>万 kWh</span></div></label>
                 <label class="field"><span>物理认定非化石电量 Ez <i>*</i></span><div class="input-with-unit"><input id="physicalGreenPower" name="physicalGreenPower" type="number" min="0" step="0.01" placeholder="不含绿证、市场交易和省内分摊" required /><span>万 kWh</span></div></label>
+                <label class="field"><span>电能量交易认定量</span><div class="input-with-unit"><input name="tradedGreenPower" type="number" min="0" step="0.01" value="0" /><span>万 kWh</span></div></label>
+                <label class="field"><span>绿证核销量</span><div class="input-with-unit"><input name="greenCertificatePower" type="number" min="0" step="0.01" value="0" /><span>万 kWh</span></div><small>原则上不超过统计期下网电量的 50%。</small></label>
+              </div>
+              <div class="energy-calculation-summary compact-summary">
+                <div><span>年度总用电量 Q</span><strong id="calcTotalElectricity">0.00</strong><small>万 kWh</small></div>
+                <div><span>非化石能源消费量 R</span><strong id="calcNonFossilEnergy">0.00</strong><small>tce</small></div>
+                <div><span>非化石电量合计</span><strong id="calcGreenPowerTotal">0.00</strong><small>万 kWh</small></div>
               </div>
               <div class="inline-tip warning"><span>!</span><p>单位使用“万 kWh”，分子分母同单位即可。物理认定量不包括电能量交易认定量、绿证交易认定量和省内分摊量。</p></div>
             </div>
@@ -205,6 +252,11 @@
               <div class="result-section-heading"><div><span class="section-kicker">CORE METRICS</span><h3>三项核心指标</h3></div><span id="applicabilityNote"></span></div>
               <div class="metric-results" id="metricResults"></div>
 
+              <section class="result-card energy-result-card">
+                <div class="result-card-title"><span class="card-symbol blue">∑</span><h3>能源自动折算结果</h3><small>基于填写的能源实物量</small></div>
+                <div id="energyBreakdownResults" class="optional-results-grid"></div>
+              </section>
+
               <div class="result-columns">
                 <section class="result-card"><div class="result-card-title"><span class="card-symbol">✓</span><h3>申报资格核对</h3></div><div id="qualificationResults" class="result-list"></div></section>
                 <section class="result-card"><div class="result-card-title"><span class="card-symbol gold">↗</span><h3>优先改进建议</h3></div><div id="recommendations" class="recommendation-list"></div></section>
@@ -222,14 +274,6 @@
         </form>
       </section>
 
-      <section class="source-section">
-        <div><span class="section-kicker">POLICY BASIS</span><h2>测算依据与关键口径</h2></div>
-        <div class="source-grid">
-          <a href="https://www.miit.gov.cn/jgsj/jns/wjfb/art/2026/art_21f9f914bde4476f860eb5e345ba7cd0.html" target="_blank" rel="noreferrer"><span>01</span><strong>国家级零碳工厂建设工作通知</strong><small>工信厅节函〔2026〕334号</small><em>查看原文 ↗</em></a>
-          <a href="https://www.miit.gov.cn/cms_files/filemanager/1226211233/attach/20267/bd608be3d33348eaa39eee9a93c55279.pdf" target="_blank" rel="noreferrer"><span>02</span><strong>建设评估指标体系及指标说明</strong><small>三项核心公式与核算边界</small><em>查看附件 ↗</em></a>
-          <a href="https://www.miit.gov.cn/jgsj/jns/nyjy/art/2026/art_16bb5971de174b708792f4fbe67c79d2.html" target="_blank" rel="noreferrer"><span>03</span><strong>工信部专家解读</strong><small>核心指标与全过程建设要求</small><em>查看解读 ↗</em></a>
-        </div>
-      </section>
     </main>
 
     <footer><span>国家级零碳工厂申报门槛速测</span><p>政策口径更新至 2026 年 8 月 · 结果仅供前期判断</p></footer>

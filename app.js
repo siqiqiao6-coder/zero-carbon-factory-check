@@ -1,9 +1,25 @@
 const $ = (selector, root = document) => root.querySelector(selector);
 const $$ = (selector, root = document) => [...root.querySelectorAll(selector)];
 const form = $("#calculatorForm");
-const STORAGE_KEY = "zero-carbon-factory-calculator-v1";
+const STORAGE_KEY = "zero-carbon-factory-calculator-v2";
 let currentStep = 1;
 let lastReport = null;
+
+const ENERGY_FACTORS = {
+  electricityEquivalent: 0.1229,
+  electricityEquivalentValue: 0.2856,
+  naturalGasTce: 1.2143,
+  rawCoalTce: 0.7143,
+  gasolineTce: 1.4714,
+  dieselTce: 1.4571,
+  lpgTce: 1.7143,
+  purchasedHeatTce: 0.03412,
+  naturalGasCo2: 2.1622,
+  rawCoalCo2: 1.9003,
+  gasolineCo2: 2.9251,
+  dieselCo2: 3.0959,
+  lpgCo2: 3.1013
+};
 
 const platformFunctionNames = [
   "能耗查询", "能源消费量和强度计算", "能源消费分析与策略推荐", "能效对标", "能流分析", "能效平衡与优化",
@@ -29,6 +45,73 @@ function yes(name) { return radio(name) === "yes"; }
 function checkedCount(name) { return $$(`input[name="${name}"]:checked`, form).length; }
 function format(value, digits = 2) { return Number(value).toLocaleString("zh-CN", { maximumFractionDigits: digits, minimumFractionDigits: digits }); }
 function formatCompact(value, digits = 2) { return Number(value).toLocaleString("zh-CN", { maximumFractionDigits: digits }); }
+
+function calculateEnergyInputs() {
+  const electricityKwh = num("electricityUse") * 10000;
+  const naturalGasM3 = num("naturalGasUse") * 10000;
+  const commonEnergyTce =
+    naturalGasM3 * ENERGY_FACTORS.naturalGasTce / 1000
+    + num("rawCoalUse") * ENERGY_FACTORS.rawCoalTce
+    + num("gasolineUse") * ENERGY_FACTORS.gasolineTce
+    + num("dieselUse") * ENERGY_FACTORS.dieselTce
+    + num("lpgUse") * ENERGY_FACTORS.lpgTce
+    + num("purchasedHeatUse") * ENERGY_FACTORS.purchasedHeatTce
+    + num("otherFossilTce")
+    + num("otherNonFossilTce");
+  const eligibilityEnergy = commonEnergyTce + electricityKwh * ENERGY_FACTORS.electricityEquivalent / 1000;
+  const e1 = commonEnergyTce + electricityKwh * ENERGY_FACTORS.electricityEquivalentValue / 1000;
+  const rawMaterialEnergy = num("rawMaterialEnergyTce");
+  const e2 = Math.max(0, e1 - rawMaterialEnergy);
+  const greenPower = num("physicalGreenPower") + num("tradedGreenPower") + num("greenCertificatePower");
+  const nonFossil = greenPower * 10000 * ENERGY_FACTORS.electricityEquivalentValue / 1000 + num("otherNonFossilTce");
+
+  const combustionCarbon =
+    naturalGasM3 * ENERGY_FACTORS.naturalGasCo2 / 1000
+    + num("rawCoalUse") * ENERGY_FACTORS.rawCoalCo2
+    + num("gasolineUse") * ENERGY_FACTORS.gasolineCo2
+    + num("dieselUse") * ENERGY_FACTORS.dieselCo2
+    + num("lpgUse") * ENERGY_FACTORS.lpgCo2
+    + num("otherFuelCarbon");
+  const chargeableElectricityKwh = Math.max(0, (num("electricityUse") - greenPower) * 10000);
+  const electricityCarbon = chargeableElectricityKwh * num("electricityEmissionFactor") / 1000;
+  const carbonTotal = Math.max(0,
+    combustionCarbon + electricityCarbon + num("autoProcess") + num("autoPurchasedHeat") + num("autoWaste")
+    - num("autoCarbonDeduction")
+  );
+
+  return {
+    eligibilityEnergy, e1, e2, rawMaterialEnergy, nonFossil,
+    electricity: num("electricityUse"), greenPower,
+    combustionCarbon, electricityCarbon, carbonTotal
+  };
+}
+
+function updateEnergyCalculations() {
+  const energy = calculateEnergyInputs();
+  const values = {
+    eligibilityEnergy: energy.eligibilityEnergy,
+    energyE1: energy.e1,
+    energyE2: energy.e2,
+    nonFossilEnergy: energy.nonFossil,
+    totalElectricity: energy.electricity
+  };
+  Object.entries(values).forEach(([name, value]) => {
+    if (form.elements[name]) form.elements[name].value = Number(value.toFixed(6));
+  });
+  const textValues = {
+    calcEligibilityEnergy: energy.eligibilityEnergy,
+    calcEnergyE1: energy.e1,
+    calcEnergyE2: energy.e2,
+    calcCombustionCarbon: energy.combustionCarbon,
+    calcTotalElectricity: energy.electricity,
+    calcNonFossilEnergy: energy.nonFossil,
+    calcGreenPowerTotal: energy.greenPower
+  };
+  Object.entries(textValues).forEach(([id, value]) => { if ($(`#${id}`)) $(`#${id}`).textContent = format(value); });
+  if ($("#autoCombustionCarbon")) $("#autoCombustionCarbon").textContent = `${format(energy.combustionCarbon)} tCO₂`;
+  if ($("#autoElectricityCarbon")) $("#autoElectricityCarbon").textContent = `${format(energy.electricityCarbon)} tCO₂`;
+  if ($("#autoCarbonTotal")) $("#autoCarbonTotal").textContent = `${format(energy.carbonTotal)} tCO₂`;
+}
 
 function showToast(message) {
   const toast = $("#toast");
@@ -57,13 +140,16 @@ function syncEntityType() {
 }
 
 function syncCarbonMode() {
-  const parts = radio("carbonMode") === "parts";
-  $("#carbonTotalMode").hidden = parts;
-  $("#carbonPartsMode").hidden = !parts;
+  const mode = radio("carbonMode") || "energy";
+  $("#carbonEnergyMode").hidden = mode !== "energy";
+  $("#carbonTotalMode").hidden = mode !== "total";
+  $("#carbonPartsMode").hidden = mode !== "parts";
+  updateEnergyCalculations();
   updatePartsTotal();
 }
 
 function getCarbonTotal() {
+  if (radio("carbonMode") === "energy") return calculateEnergyInputs().carbonTotal;
   if (radio("carbonMode") === "total") return num("carbonTotal");
   return Math.max(0,
     num("cCombustion") + num("cProcess") + num("cPurchasedPower") + num("cPurchasedHeat") + num("cWaste")
@@ -86,10 +172,6 @@ function validateStepOne() {
       valid = false;
     }
   });
-  if (entity === "manufacturing" && !$("#eligibilityEnergy").value) {
-    $("#eligibilityEnergy").reportValidity();
-    valid = false;
-  }
   if (entity === "computing" && radio("cAiCenter") === "no" && !$("#standardRacks").value) {
     $("#standardRacks").setCustomValidity("非智算中心请填写标准机架数量");
     $("#standardRacks").reportValidity();
@@ -102,7 +184,8 @@ function validateStepOne() {
 }
 
 function validateStepTwo() {
-  const required = ["energyE1", "energyE2", "nonFossilEnergy", "totalElectricity", "physicalGreenPower"];
+  updateEnergyCalculations();
+  const required = ["electricityUse", "physicalGreenPower"];
   if (radio("carbonMode") === "total") required.push("carbonTotal");
   for (const name of required) {
     const el = form.elements[name];
@@ -113,16 +196,21 @@ function validateStepTwo() {
       return false;
     }
   }
-  if (num("energyE1") <= 0 || num("energyE2") <= 0 || num("totalElectricity") <= 0) {
-    showToast("E₁、E₂ 和年度总用电量必须大于 0");
+  const energy = calculateEnergyInputs();
+  if (energy.e1 <= 0 || energy.e2 <= 0 || energy.electricity <= 0) {
+    showToast("请填写年度用电量，并确保自动折算的 E₁、E₂ 大于 0");
     return false;
   }
-  if (num("nonFossilEnergy") > num("energyE2")) {
+  if (energy.rawMaterialEnergy > energy.e1) {
+    showToast("作为原料使用的能源不能大于综合能源消费量 E₁");
+    return false;
+  }
+  if (energy.nonFossil > energy.e2) {
     showToast("非化石能源消费量 R 不能大于 E₂");
     return false;
   }
-  if (num("physicalGreenPower") > num("totalElectricity")) {
-    showToast("物理认定非化石电量不能大于总用电量");
+  if (energy.greenPower > energy.electricity) {
+    showToast("物理绿电、电能量交易和绿证核销量合计不能大于总用电量");
     return false;
   }
   return true;
@@ -133,7 +221,7 @@ function buildQualifications(entity) {
     return [
       { label: "独立法人或独立核算单位", pass: yes("mLegal") },
       { label: "实际生产的规模以上工业企业", pass: yes("mScale") },
-      { label: "年综合能源消费量不低于 1000 tce（当量值）", pass: num("eligibilityEnergy") >= 1000, detail: `已填 ${formatCompact(num("eligibilityEnergy"))} tce` },
+      { label: "年综合能源消费量不低于 1000 tce（当量值）", pass: num("eligibilityEnergy") >= 1000, detail: `自动折算 ${formatCompact(num("eligibilityEnergy"))} tce` },
       { label: "已入选国家绿色工厂名单", pass: yes("mGreenFactory") },
       { label: "主要产品能效达到先进值/标杆或行业领先", pass: yes("mEfficiency") },
       { label: "已建立可测量、可报告、可核查的碳核算体系", pass: yes("carbonSystem") },
@@ -155,12 +243,14 @@ function buildQualifications(entity) {
 }
 
 function calculate() {
+  updateEnergyCalculations();
+  const energy = calculateEnergyInputs();
   const entity = $("#entityType").value;
   const carbon = getCarbonTotal();
-  const e1 = num("energyE1");
-  const e2 = num("energyE2");
-  const nonFossil = num("nonFossilEnergy");
-  const electricity = num("totalElectricity");
+  const e1 = energy.e1;
+  const e2 = energy.e2;
+  const nonFossil = energy.nonFossil;
+  const electricity = energy.electricity;
   const physical = num("physicalGreenPower");
   const intensity = carbon / e1;
   const nonFossilShare = nonFossil / e2 * 100;
@@ -195,7 +285,7 @@ function calculate() {
   const allPass = qualPass && metricPass;
   const totalChecks = qualifications.length + metrics.filter(m => !m.na).length;
   const passedChecks = qualifications.filter(q => q.pass).length + metrics.filter(m => !m.na && m.pass).length;
-  return { entity, carbon, e1, e2, nonFossil, electricity, physical, intensity, nonFossilShare, physicalShare, physicalApplicable, qualifications, metrics, qualPass, metricPass, allPass, totalChecks, passedChecks };
+  return { entity, carbon, e1, e2, nonFossil, electricity, physical, energy, intensity, nonFossilShare, physicalShare, physicalApplicable, qualifications, metrics, qualPass, metricPass, allPass, totalChecks, passedChecks };
 }
 
 function renderReport(report) {
@@ -221,6 +311,15 @@ function renderReport(report) {
       <p class="metric-gap">${metric.gap}</p>
       <div class="future-target">2030 建设目标：${metric.target}</div>
     </article>`).join("");
+
+  $("#energyBreakdownResults").innerHTML = [
+    ["资格门槛综合能耗", `${format(report.energy.eligibilityEnergy)} tce`],
+    ["核心指标综合能耗 E₁", `${format(report.e1)} tce`],
+    ["扣除原料用能后 E₂", `${format(report.e2)} tce`],
+    ["非化石能源消费量 R", `${format(report.nonFossil)} tce`],
+    ["燃料燃烧排放", `${format(report.energy.combustionCarbon)} tCO₂`],
+    ["购入电力排放", `${format(report.energy.electricityCarbon)} tCO₂`]
+  ].map(([name, value]) => `<div class="optional-metric"><span>${name}</span><strong>${value}</strong></div>`).join("");
 
   $("#qualificationResults").innerHTML = report.qualifications.map(item => `
     <div class="result-item ${item.pass ? "" : "is-fail"}"><b>${item.pass ? "✓" : "×"}</b><span>${item.label}${item.detail ? `<small>${item.detail}</small>` : ""}</span></div>`).join("");
@@ -268,6 +367,7 @@ function summaryText(report) {
     `统计年度：${$("#reportYear").value}年`,
     `综合结论：${report.allPass ? "满足基本申报门槛" : "暂不满足申报门槛"}`,
     `通过项：${report.passedChecks}/${report.totalChecks}`,
+    `自动折算综合能耗：资格口径 ${format(report.energy.eligibilityEnergy)} tce；E₁ ${format(report.e1)} tce；E₂ ${format(report.e2)} tce`,
     `单位能耗碳排放：${format(report.intensity)} tCO₂/tce（基本要求≤1.8）`,
     `非化石能源消费占比：${format(report.nonFossilShare)}%（基本要求≥30%）`,
     `物理认定非化石电力占比：${format(report.physicalShare)}%（${report.metrics[2].basic}）`,
@@ -304,9 +404,10 @@ function restoreForm() {
 function loadDemo() {
   form.reset();
   const values = {
-    companyName: "华青先进材料有限公司", reportYear: 2025, eligibilityEnergy: 5280,
-    carbonTotal: 7460, energyE1: 4620, energyE2: 4380, nonFossilEnergy: 1460,
-    totalElectricity: 820, physicalGreenPower: 96,
+    companyName: "华青先进材料有限公司", reportYear: 2025,
+    electricityUse: 820, naturalGasUse: 50, rawCoalUse: 500, gasolineUse: 8, dieselUse: 16,
+    lpgUse: 3, purchasedHeatUse: 1200, otherNonFossilTce: 100, rawMaterialEnergyTce: 0,
+    physicalGreenPower: 96, tradedGreenPower: 200, greenCertificatePower: 100,
     industrialValueAdded: 36500, equipmentPowerTotal: 12600, equipmentPowerEfficient: 8700,
     directCarbon: 2840, carbonRemoval: 180, productCategories: 6, footprintCategories: 4,
     dataPointsTotal: 220, dataPointsAuto: 188
@@ -317,7 +418,7 @@ function loadDemo() {
   });
   $$('input[name="supplyChain"]').slice(0, 4).forEach(el => el.checked = true);
   $$('input[name="platformFunctions"]').slice(0, 9).forEach(el => el.checked = true);
-  syncEntityType(); syncCarbonMode(); saveForm(); setStep(1);
+  syncEntityType(); syncCarbonMode(); updateEnergyCalculations(); saveForm(); setStep(1);
   showToast("已填入一组演示数据");
 }
 
@@ -325,6 +426,7 @@ $("#entityType").addEventListener("change", syncEntityType);
 $$('input[name="carbonMode"]').forEach(el => el.addEventListener("change", syncCarbonMode));
 form.addEventListener("input", event => {
   event.target.closest(".choice-group")?.classList.remove("is-invalid");
+  updateEnergyCalculations();
   updatePartsTotal();
   saveForm();
 });
@@ -356,7 +458,7 @@ $("#resetAll").addEventListener("click", () => {
   if (!confirm("确定要清空当前已填写的数据吗？")) return;
   form.reset(); localStorage.removeItem(STORAGE_KEY); lastReport = null;
   $("#emptyResult").hidden = false; $("#resultContent").hidden = true;
-  syncEntityType(); syncCarbonMode(); setStep(1); showToast("数据已清空");
+  syncEntityType(); syncCarbonMode(); updateEnergyCalculations(); setStep(1); showToast("数据已清空");
 });
 $("#printReport").addEventListener("click", () => window.print());
 $("#copySummary").addEventListener("click", async () => {
@@ -368,3 +470,4 @@ $("#copySummary").addEventListener("click", async () => {
 restoreForm();
 syncEntityType();
 syncCarbonMode();
+updateEnergyCalculations();
