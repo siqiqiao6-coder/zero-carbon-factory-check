@@ -1,0 +1,239 @@
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="description" content="依据工信厅节函〔2026〕334号，对国家级零碳工厂建设申报门槛进行快速测算。" />
+    <title>国家级零碳工厂申报门槛速测</title>
+    <link rel="stylesheet" href="./styles.css" />
+  </head>
+  <body>
+    <header class="topbar">
+      <a class="brand" href="#top" aria-label="回到顶部">
+        <span class="brand-mark" aria-hidden="true">
+          <svg viewBox="0 0 32 32"><path d="M7 19c0-7.2 5-12.5 14.5-13-1 3-2.6 5.1-5.2 6.4C21 12.5 25 15 26 20c-3.5-1.4-6.4-1.4-8.9.1-3.7 2.2-4.7 6-5 8.9C8.7 26.7 7 23.4 7 19Z"/><path d="M11.5 27c1.5-5.6 5.3-9.6 11.5-12"/></svg>
+        </span>
+        <span>零碳工厂速测</span>
+      </a>
+      <div class="topbar-actions">
+        <button class="ghost-button" id="loadDemo" type="button">填入示例</button>
+        <button class="ghost-button" id="resetAll" type="button">清空数据</button>
+      </div>
+    </header>
+
+    <main id="top">
+      <section class="hero">
+        <div class="hero-orbit orbit-one"></div>
+        <div class="hero-orbit orbit-two"></div>
+        <div class="hero-content">
+          <div class="eyebrow"><span></span> 工信厅节函〔2026〕334号</div>
+          <h1>国家级零碳工厂<br /><em>申报门槛速测</em></h1>
+          <p>填写企业资格与年度能碳数据，自动计算三项核心指标，判断是否达到建设申报基本门槛，并量化与 2030 建设目标的差距。</p>
+          <div class="hero-stats" aria-label="核心门槛">
+            <div><strong>≤ 1.8</strong><span>tCO₂ / tce</span></div>
+            <div><strong>≥ 30%</strong><span>非化石能源</span></div>
+            <div><strong>≥ 10%</strong><span>物理绿电*</span></div>
+          </div>
+          <p class="hero-note">* 年用电量 500 万 kWh 以上的制造型企业适用；算力设施不设申报基本要求。</p>
+        </div>
+      </section>
+
+      <div class="policy-strip">
+        <span class="policy-icon" aria-hidden="true">i</span>
+        <p><strong>测算定位：</strong>用于前期摸底，不替代正式碳核算、第三方核查、省级审核推荐或工信部专家评审。</p>
+        <a href="https://www.miit.gov.cn/jgsj/jns/wjfb/art/2026/art_21f9f914bde4476f860eb5e345ba7cd0.html" target="_blank" rel="noreferrer">查看政策原文 ↗</a>
+      </div>
+
+      <section class="workspace">
+        <aside class="stepper" aria-label="测算步骤">
+          <div class="step is-active" data-step-link="1"><b>01</b><span><strong>申报资格</strong><small>核对硬性前置条件</small></span></div>
+          <div class="step" data-step-link="2"><b>02</b><span><strong>核心数据</strong><small>填写年度能碳数据</small></span></div>
+          <div class="step" data-step-link="3"><b>03</b><span><strong>诊断结果</strong><small>查看达标与差距</small></span></div>
+          <div class="stepper-help">
+            <strong>数据会自动暂存</strong>
+            <p>所有数据只保存在当前浏览器，不会上传。</p>
+          </div>
+        </aside>
+
+        <form id="calculatorForm" novalidate>
+          <section class="form-panel is-active" data-step-panel="1">
+            <div class="panel-heading">
+              <div><span class="section-kicker">STEP 01</span><h2>先确认申报主体与硬性资格</h2></div>
+              <span class="required-hint">* 为必填项</span>
+            </div>
+
+            <div class="field-grid two-columns">
+              <label class="field"><span>单位名称</span><input id="companyName" name="companyName" type="text" placeholder="例如：某某新材料有限公司" autocomplete="organization" /></label>
+              <label class="field"><span>统计年度 <i>*</i></span><input id="reportYear" name="reportYear" type="number" min="2024" max="2030" value="2025" required /></label>
+              <label class="field field-wide"><span>申报主体类型 <i>*</i></span>
+                <select id="entityType" name="entityType" required>
+                  <option value="manufacturing">制造型企业</option>
+                  <option value="computing">算力设施</option>
+                </select>
+              </label>
+            </div>
+
+            <div id="manufacturingQualifications" class="qualification-block">
+              <h3>制造型企业前置条件</h3>
+              <p class="block-description">任何一项不满足，都会导致“暂不满足申报门槛”。</p>
+              <div class="question-list">
+                <div class="question"><span>具有独立法人资格，或为视同法人的独立核算单位 <i>*</i></span><div class="choice-group" data-required-radio><label><input type="radio" name="mLegal" value="yes" /><span>是</span></label><label><input type="radio" name="mLegal" value="no" /><span>否</span></label></div></div>
+                <div class="question"><span>从事实际生产，且属于规模以上工业企业 <i>*</i></span><div class="choice-group" data-required-radio><label><input type="radio" name="mScale" value="yes" /><span>是</span></label><label><input type="radio" name="mScale" value="no" /><span>否</span></label></div></div>
+                <div class="question"><span>已入选国家绿色工厂名单 <i>*</i></span><div class="choice-group" data-required-radio><label><input type="radio" name="mGreenFactory" value="yes" /><span>是</span></label><label><input type="radio" name="mGreenFactory" value="no" /><span>否</span></label></div></div>
+                <div class="question"><span>主要产品单位能耗达到强制标准 1 级/先进值及行业标杆水平；无标准时达到行业领先 <i>*</i></span><div class="choice-group" data-required-radio><label><input type="radio" name="mEfficiency" value="yes" /><span>是</span></label><label><input type="radio" name="mEfficiency" value="no" /><span>否</span></label></div></div>
+              </div>
+              <label class="field energy-threshold"><span>年综合能源消费量（电力按当量值折标） <i>*</i></span><div class="input-with-unit"><input id="eligibilityEnergy" name="eligibilityEnergy" type="number" min="0" step="0.01" placeholder="≥ 1000" required /><span>tce</span></div><small>此处用于判断 1000 tce 申报门槛；与下一步核心指标采用的电力“等价值”折标口径不同。</small></label>
+            </div>
+
+            <div id="computingQualifications" class="qualification-block" hidden>
+              <h3>算力设施前置条件</h3>
+              <p class="block-description">智算中心不适用 3000 个标准机架的规模要求。</p>
+              <div class="question-list">
+                <div class="question"><span>所有者具有独立法人资格 <i>*</i></span><div class="choice-group" data-required-radio><label><input type="radio" name="cLegal" value="yes" /><span>是</span></label><label><input type="radio" name="cLegal" value="no" /><span>否</span></label></div></div>
+                <div class="question"><span>产权清晰、物理边界明确完整，拥有独立供配电和制冷系统 <i>*</i></span><div class="choice-group" data-required-radio><label><input type="radio" name="cBoundary" value="yes" /><span>是</span></label><label><input type="radio" name="cBoundary" value="no" /><span>否</span></label></div></div>
+                <div class="question"><span>属于智算中心（智算中心免核机架规模） <i>*</i></span><div class="choice-group" data-required-radio><label><input type="radio" name="cAiCenter" value="yes" /><span>是</span></label><label><input type="radio" name="cAiCenter" value="no" /><span>否</span></label></div></div>
+                <div class="question"><span>PUE 达到 GB 40879—2021 中 2 级及以上 <i>*</i></span><div class="choice-group" data-required-radio><label><input type="radio" name="cPue" value="yes" /><span>是</span></label><label><input type="radio" name="cPue" value="no" /><span>否</span></label></div></div>
+                <div class="question"><span>已入选国家绿色算力设施名单（原国家绿色数据中心名单） <i>*</i></span><div class="choice-group" data-required-radio><label><input type="radio" name="cGreenList" value="yes" /><span>是</span></label><label><input type="radio" name="cGreenList" value="no" /><span>否</span></label></div></div>
+              </div>
+              <label class="field energy-threshold"><span>标准机架数量</span><div class="input-with-unit"><input id="standardRacks" name="standardRacks" type="number" min="0" step="1" placeholder="非智算中心应 ≥ 3000" /><span>个</span></div></label>
+            </div>
+
+            <div class="qualification-block common-block">
+              <h3>共同管理与合规条件</h3>
+              <div class="question-list">
+                <div class="question"><span>已建立碳排放核算体系，数据可测量、可报告、可核查 <i>*</i></span><div class="choice-group" data-required-radio><label><input type="radio" name="carbonSystem" value="yes" /><span>是</span></label><label><input type="radio" name="carbonSystem" value="no" /><span>否</span></label></div></div>
+                <div class="question"><span>具有节能降碳战略与措施，质量、环境、能源、职业健康安全等管理体系完善 <i>*</i></span><div class="choice-group" data-required-radio><label><input type="radio" name="management" value="yes" /><span>是</span></label><label><input type="radio" name="management" value="no" /><span>否</span></label></div></div>
+                <div class="question"><span>近三年不存在通知列明的较大事故、重大处罚、失信及权属纠纷等否决情形 <i>*</i></span><div class="choice-group" data-required-radio><label><input type="radio" name="compliance" value="yes" /><span>是</span></label><label><input type="radio" name="compliance" value="no" /><span>否</span></label></div></div>
+              </div>
+            </div>
+
+            <div class="panel-actions"><span></span><button type="button" class="primary-button" data-next="2">下一步：填写核心数据 <span>→</span></button></div>
+          </section>
+
+          <section class="form-panel" data-step-panel="2">
+            <div class="panel-heading">
+              <div><span class="section-kicker">STEP 02</span><h2>填写年度核心能碳数据</h2></div>
+              <span class="required-hint">统计边界应保持一致</span>
+            </div>
+
+            <div class="formula-banner">
+              <div><b>I</b><span>单位能耗碳排放</span><code>C ÷ E₁</code></div>
+              <div><b>r</b><span>非化石能源占比</span><code>R ÷ E₂ × 100%</code></div>
+              <div><b>Eui</b><span>物理绿电占比</span><code>Ez ÷ Q × 100%</code></div>
+            </div>
+
+            <div class="data-section">
+              <div class="data-section-title"><span>01</span><div><h3>二氧化碳排放量 C</h3><p>可直接填写已有核算结果，也可用分项加减快速汇总。</p></div></div>
+              <div class="mode-switch" role="radiogroup" aria-label="碳排放填报方式">
+                <label><input type="radio" name="carbonMode" value="total" checked /><span>直接填写总量</span></label>
+                <label><input type="radio" name="carbonMode" value="parts" /><span>按分项汇总</span></label>
+              </div>
+              <div id="carbonTotalMode" class="field-grid two-columns">
+                <label class="field field-wide"><span>年度二氧化碳排放量 C <i>*</i></span><div class="input-with-unit"><input id="carbonTotal" name="carbonTotal" type="number" min="0" step="0.01" placeholder="例如 13500" /><span>tCO₂</span></div><small>边界包括燃烧、过程、废弃物、购入电热、输出电热及回收利用等，生物质燃烧 CO₂ 不计入。</small></label>
+              </div>
+              <div id="carbonPartsMode" class="field-grid three-columns" hidden>
+                <label class="field"><span>化石燃料燃烧</span><div class="input-with-unit"><input name="cCombustion" type="number" min="0" step="0.01" value="0" /><span>tCO₂</span></div></label>
+                <label class="field"><span>过程排放</span><div class="input-with-unit"><input name="cProcess" type="number" min="0" step="0.01" value="0" /><span>tCO₂</span></div></label>
+                <label class="field"><span>购入电力排放</span><div class="input-with-unit"><input name="cPurchasedPower" type="number" min="0" step="0.01" value="0" /><span>tCO₂</span></div></label>
+                <label class="field"><span>购入热力排放</span><div class="input-with-unit"><input name="cPurchasedHeat" type="number" min="0" step="0.01" value="0" /><span>tCO₂</span></div></label>
+                <label class="field"><span>废弃物处理排放</span><div class="input-with-unit"><input name="cWaste" type="number" min="0" step="0.01" value="0" /><span>tCO₂</span></div></label>
+                <label class="field subtract"><span>输出电力排放（扣减）</span><div class="input-with-unit"><input name="cExportPower" type="number" min="0" step="0.01" value="0" /><span>tCO₂</span></div></label>
+                <label class="field subtract"><span>输出热力排放（扣减）</span><div class="input-with-unit"><input name="cExportHeat" type="number" min="0" step="0.01" value="0" /><span>tCO₂</span></div></label>
+                <label class="field subtract"><span>CO₂ 回收利用（扣减）</span><div class="input-with-unit"><input name="cRecovered" type="number" min="0" step="0.01" value="0" /><span>tCO₂</span></div></label>
+                <div class="calculated-field"><span>自动汇总 C</span><strong id="carbonPartsTotal">0.00</strong><small>tCO₂</small></div>
+              </div>
+            </div>
+
+            <div class="data-section">
+              <div class="data-section-title"><span>02</span><div><h3>综合能源与非化石能源</h3><p>核心指标的电力消费按等价值折标；无法取得本省平均发电煤耗时，可采用 0.2856 kgce/kWh。</p></div></div>
+              <div class="field-grid three-columns">
+                <label class="field"><span>综合能源消费量 E₁ <i>*</i></span><div class="input-with-unit"><input id="energyE1" name="energyE1" type="number" min="0" step="0.01" placeholder="含作为原料的能源" required /><span>tce</span></div></label>
+                <label class="field"><span>综合能源消费量 E₂ <i>*</i></span><div class="input-with-unit"><input id="energyE2" name="energyE2" type="number" min="0" step="0.01" placeholder="不含原料用能" required /><span>tce</span></div></label>
+                <label class="field"><span>非化石能源消费量 R <i>*</i></span><div class="input-with-unit"><input id="nonFossilEnergy" name="nonFossilEnergy" type="number" min="0" step="0.01" placeholder="来源可溯源且不重复核算" required /><span>tce</span></div></label>
+              </div>
+              <div class="inline-tip"><span>!</span><p>非化石能源可包括自发自用、符合要求的电能量交易与绿证核销量，以及非化石供热、绿氢等；省内分摊量目前暂不计入。绿证认定电量原则上不超过下网电量的 50%。</p></div>
+            </div>
+
+            <div class="data-section">
+              <div class="data-section-title"><span>03</span><div><h3>电力消费与物理可溯源绿电</h3><p>物理认定量仅包括自发自用、绿电直连、绿色微电网、就近接入、源网荷储一体化等。</p></div></div>
+              <div class="field-grid two-columns">
+                <label class="field"><span>年度总用电量 Q <i>*</i></span><div class="input-with-unit"><input id="totalElectricity" name="totalElectricity" type="number" min="0" step="0.01" placeholder="例如 820" required /><span>万 kWh</span></div></label>
+                <label class="field"><span>物理认定非化石电量 Ez <i>*</i></span><div class="input-with-unit"><input id="physicalGreenPower" name="physicalGreenPower" type="number" min="0" step="0.01" placeholder="不含绿证、市场交易和省内分摊" required /><span>万 kWh</span></div></label>
+              </div>
+              <div class="inline-tip warning"><span>!</span><p>单位使用“万 kWh”，分子分母同单位即可。物理认定量不包括电能量交易认定量、绿证交易认定量和省内分摊量。</p></div>
+            </div>
+
+            <details class="optional-diagnostics">
+              <summary><span><b>＋</b><strong>选填：建设能力诊断</strong><small>不会影响申报门槛结论，可计算评估指标体系中的过程、协同与智能控碳指标</small></span><em>展开填写</em></summary>
+              <div class="optional-body">
+                <div class="field-grid three-columns">
+                  <label class="field manufacturing-only"><span>工业增加值</span><div class="input-with-unit"><input name="industrialValueAdded" type="number" min="0" step="0.01" /><span>万元</span></div></label>
+                  <label class="field"><span>纳入统计装备总功率</span><div class="input-with-unit"><input name="equipmentPowerTotal" type="number" min="0" step="0.01" /><span>kW</span></div></label>
+                  <label class="field"><span>达到节能水平装备功率</span><div class="input-with-unit"><input name="equipmentPowerEfficient" type="number" min="0" step="0.01" /><span>kW</span></div></label>
+                  <label class="field"><span>二氧化碳直接排放 Cd</span><div class="input-with-unit"><input name="directCarbon" type="number" min="0" step="0.01" /><span>tCO₂</span></div></label>
+                  <label class="field"><span>工程技术碳清除量 Rc</span><div class="input-with-unit"><input name="carbonRemoval" type="number" min="0" step="0.01" /><span>tCO₂</span></div></label>
+                  <label class="field"><span>主要产品类别总数</span><div class="input-with-unit"><input name="productCategories" type="number" min="0" step="1" /><span>类</span></div></label>
+                  <label class="field"><span>已开展碳足迹产品类别</span><div class="input-with-unit"><input name="footprintCategories" type="number" min="0" step="1" /><span>类</span></div></label>
+                  <label class="field"><span>平台应采能源数据量 Dt</span><div class="input-with-unit"><input name="dataPointsTotal" type="number" min="0" step="1" /><span>个</span></div></label>
+                  <label class="field"><span>有效自动采集量 Da</span><div class="input-with-unit"><input name="dataPointsAuto" type="number" min="0" step="1" /><span>个</span></div></label>
+                </div>
+                <div class="checklist-grid">
+                  <fieldset><legend>零碳供应链措施（6 项）</legend>
+                    <label><input type="checkbox" name="supplyChain" value="制度" />健全管理制度</label><label><input type="checkbox" name="supplyChain" value="数据" />加强碳数据协同</label><label><input type="checkbox" name="supplyChain" value="培育" />强化供应商培育</label><label><input type="checkbox" name="supplyChain" value="循环" />推进资源循环利用</label><label><input type="checkbox" name="supplyChain" value="信息化" />提升信息化管理能力</label><label><input type="checkbox" name="supplyChain" value="物流" />推行绿色低碳物流</label>
+                  </fieldset>
+                  <fieldset><legend>能碳管理中心功能（13 项）</legend>
+                    <div class="compact-checks" id="platformFunctions"></div>
+                  </fieldset>
+                </div>
+              </div>
+            </details>
+
+            <div class="panel-actions"><button type="button" class="secondary-button" data-back="1">← 返回上一步</button><button type="submit" class="primary-button">生成诊断结果 <span>→</span></button></div>
+          </section>
+
+          <section class="form-panel" data-step-panel="3" aria-live="polite">
+            <div id="emptyResult" class="empty-result">
+              <div class="empty-icon">◎</div><h2>还没有测算结果</h2><p>请先完成申报资格和核心数据填写。</p><button type="button" class="primary-button" data-back="2">返回填写数据</button>
+            </div>
+            <div id="resultContent" hidden>
+              <div class="result-hero" id="resultHero">
+                <div class="result-status-icon" id="resultStatusIcon"></div>
+                <div><span class="result-label">综合判断</span><h2 id="resultTitle"></h2><p id="resultSummary"></p></div>
+                <div class="result-score"><span>门槛通过项</span><strong id="passScore">0/0</strong></div>
+              </div>
+
+              <div class="result-section-heading"><div><span class="section-kicker">CORE METRICS</span><h3>三项核心指标</h3></div><span id="applicabilityNote"></span></div>
+              <div class="metric-results" id="metricResults"></div>
+
+              <div class="result-columns">
+                <section class="result-card"><div class="result-card-title"><span class="card-symbol">✓</span><h3>申报资格核对</h3></div><div id="qualificationResults" class="result-list"></div></section>
+                <section class="result-card"><div class="result-card-title"><span class="card-symbol gold">↗</span><h3>优先改进建议</h3></div><div id="recommendations" class="recommendation-list"></div></section>
+              </div>
+
+              <section id="optionalResultsCard" class="result-card optional-result-card" hidden>
+                <div class="result-card-title"><span class="card-symbol blue">◇</span><h3>建设能力指标</h3><small>诊断项，不作为本工具的申报门槛判定条件</small></div>
+                <div id="optionalResults" class="optional-results-grid"></div>
+              </section>
+
+              <div class="method-note"><strong>判定说明</strong><p>“满足基本申报门槛”仅表示所填数据通过《通知》列明的前置条件与三项核心指标基本要求。国家级建设名单仍由省级主管部门审核推荐、工信部择优评审；建设期内还须不晚于 2030 年达到目标要求并通过验收。</p></div>
+              <div class="panel-actions result-actions"><button type="button" class="secondary-button" data-back="2">← 修改数据</button><button type="button" class="secondary-button" id="copySummary">复制结果摘要</button><button type="button" class="primary-button" id="printReport">打印 / 导出 PDF</button></div>
+            </div>
+          </section>
+        </form>
+      </section>
+
+      <section class="source-section">
+        <div><span class="section-kicker">POLICY BASIS</span><h2>测算依据与关键口径</h2></div>
+        <div class="source-grid">
+          <a href="https://www.miit.gov.cn/jgsj/jns/wjfb/art/2026/art_21f9f914bde4476f860eb5e345ba7cd0.html" target="_blank" rel="noreferrer"><span>01</span><strong>国家级零碳工厂建设工作通知</strong><small>工信厅节函〔2026〕334号</small><em>查看原文 ↗</em></a>
+          <a href="https://www.miit.gov.cn/cms_files/filemanager/1226211233/attach/20267/bd608be3d33348eaa39eee9a93c55279.pdf" target="_blank" rel="noreferrer"><span>02</span><strong>建设评估指标体系及指标说明</strong><small>三项核心公式与核算边界</small><em>查看附件 ↗</em></a>
+          <a href="https://www.miit.gov.cn/jgsj/jns/nyjy/art/2026/art_16bb5971de174b708792f4fbe67c79d2.html" target="_blank" rel="noreferrer"><span>03</span><strong>工信部专家解读</strong><small>核心指标与全过程建设要求</small><em>查看解读 ↗</em></a>
+        </div>
+      </section>
+    </main>
+
+    <footer><span>国家级零碳工厂申报门槛速测</span><p>政策口径更新至 2026 年 8 月 · 结果仅供前期判断</p></footer>
+    <div id="toast" class="toast" role="status" aria-live="polite"></div>
+    <script src="./app.js"></script>
+  </body>
+</html>
